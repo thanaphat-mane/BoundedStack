@@ -20,5 +20,40 @@ public class BoundedStacktest {
             System.out.println("WARNING: assertions disabled"
                     + " - re-run with: java -ea BoundedStackTest\n");
         }
+        System.out.println("----- Creator -----");
+        testCreator();
+        System.out.println("----- Mutator & Observers -----");
+        testMutatorAndObservers();
+        System.out.println("----- Producer -----");
+        testProducer();
+        System.out.println("----- CapacityBoundaries -----");
+        testCapacityBoundaries();
+        System.out.println("----- Exceptions -----");
+        testExceptions();
+        
+        System.out.println("\n=== สรุปผลการทดสอบ (Summary) ===");
+        System.out.println("ผ่าน (Passed): " + passed);
+        System.out.println("ไม่ผ่าน (Failed): " + failed);
+        System.out.println("รวม (Total): " + (passed + failed));
+    }
+
+    private static void testCreator(){
+
+    }
+
+    private static void testMutatorAndObservers(){
+
+    }
+
+    private static void testProducer(){
+
+    }
+
+    private static void testCapacityBoundaries(){
+
+    }
+
+    private static void testExceptions(){
+
     }
 }

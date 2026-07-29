@@ -1,23 +1,24 @@
 /**
- * จำลองการทำงานของกระบอกเก็บเหรียญ (Bounded Stack)
- * จำกัดความจุสูงสุด และรับเฉพาะเหรียญ 1, 2, 5, 10 บาทเท่านั้น
+ * <p><b>กฎการใช้งานที่สำคัญ:</b></p>
+ * <ul>
+ *   <li><b>จำกัดความจุ :</b> ต้องระบุจำนวนเหรียญสูงสุดตั้งแต่ตอนสร้างกระบอก หากใส่เหรียญจนเต็มแล้วจะไม่สามารถยัดเพิ่มได้</li>
+ *   <li><b>คัดกรองเหรียญ :</b> รองรับเฉพาะเหรียญมูลค่า 1, 2, 5 และ 10 บาท เท่านั้น</li>
+ * </ul>
  * 
- * <p>
- * <b>ตัวอย่างการใช้งานเบื้องต้น:</b>
- * </p>
- * 
+ * <p><b>ตัวอย่างการใช้งานเบื้องต้น:</b></p>
  * <pre>{@code
- * // สร้างกระบอกที่จุได้ 20 เหรียญ
- * CoinDispenser busDispenser = new CoinDispenser(20);
+ * // 1. สร้างกระบอกเหรียญที่จุได้สูงสุด 20 เหรียญ
+ * BoundedStack coinTube = new BoundedStack(20);
  * 
- * busDispenser.insertCoin(10); // ใส่เหรียญ 10 บาท
- * busDispenser.insertCoin(5); // ใส่เหรียญ 5 บาท
+ * // 2. หยอดเหรียญลงในกระบอก
+ * coinTube.insertCoin(10); // หยอดเหรียญ 10 บาท
+ * coinTube.insertCoin(5);  // หยอดเหรียญ 5 บาททับลงไป
  * 
- * // ทอนเหรียญล่าสุดออกไป (จะได้เหรียญ 5 บาท)
- * int coin = busDispenser.dispenseCoin();
+ * // 3. ทอนเหรียญ (จะได้เหรียญ 5 บาท ที่เพิ่งหยอดล่าสุดออกมา)
+ * int dispensed = coinTube.dispenseCoin();
  * }</pre>
  * 
- * @version 1.0
+ * @version 1.2
  */
 public class BoundedStack {
 
@@ -65,18 +66,17 @@ public class BoundedStack {
 
     // === Creator ===
     /**
+     * สร้างกระบอกเก็บเหรียญว่างเปล่า โดยกำหนดความจุสูงสุดที่สามารถเก็บได้
      * 
      * @param capacity จำนวนเหรียญสูงสุดที่กระบอกสามารถเก็บได้
      * @throws IllegalArgumentException หาก capacity <= 0
      */
     public BoundedStack(int capacity) {
-        // TODO: กำหนดความจุ
-        if (capacity <= 0) throw new IllegalArgumentException("Capacity ต้องมากกว่า 0"); 
+        if (capacity <= 0)
+            throw new IllegalArgumentException("Capacity ต้องมากกว่า 0");
         this.capacity = capacity;
         this.coins = new int[capacity];
-
         this.top = 0;
-
         checkRep();
     }
 
@@ -89,8 +89,13 @@ public class BoundedStack {
      * @throws IllegalArgumentException หากชนิดเหรียญไม่ถูกต้อง
      */
     public void insertCoin(int item) {
-        // TODO: เพิ่มข้อมูลและอัปเดต state
+        if (isFull())
+            throw new IllegalStateException("กระบอกเหรียญเต็มแล้ว ไม่สามารถใส่เพิ่มได้");
+        if (!isValidCoin(item))
+            throw new IllegalArgumentException("รับเฉพาะเหรียญ 1, 2, 5 และ 10 บาทเท่านั้น");
 
+        coins[top] = item;
+        top++;
         checkRep();
     }
 
@@ -102,10 +107,12 @@ public class BoundedStack {
      */
 
     public int dispenseCoin() {
-        // TODO: ดึงข้อมูลออกและอัปเดต state
-
+        if (isEmpty())
+            throw new IllegalStateException("กระบอกเหรียญว่างเปล่า ไม่มีเหรียญให้หยิบ");
+        top--;
+        int coin = coins[top];
         checkRep();
-        return 0;
+        return coin;
     }
 
     // === Observer ===
@@ -114,62 +121,65 @@ public class BoundedStack {
      * 
      * @return มูลค่าเหรียญบนสุด
      * @throws IllegalStateException หากกระบอกว่างเปล่า
-     *
-     * 
-     * 
      */
     public int checkTopCoin() {
-        return 0;
+        if(isEmpty()) throw new IllegalStateException("กระบอกเหรียญว่างเปล่า"); 
+        return coins[top - 1];
     }
 
     /**
-     * ดูจำนวนเหรียญในกระบอกประจุบัน
+     * ดูจำนวนเหรียญในกระบอก ณ ประจุบัน
      * 
      * @return จำนวนเหรียญที่มีอยู่ในกระบอกปัจจุบัน
      */
     public int size() {
-        return 0;
+        return top;
     }
 
     /**
-     * บอกความจุสูงสุดของกระบอก
+     * ตรวจสอบขีดจำกัดความจุสูงสุดของกระบอกเหรียญนี้
      * 
-     * @return ความจุสูงสุดของกระบอก
+     * @return จำนวนเหรียญสูงสุดที่สามารถเก็บได้
      */
     public int getCapacity() {
-        return 0;
+        return capacity;
     }
 
     /**
-     * เมธอด isEmpty() จะทำการตรวจสอบเงื่อนไขว่าค่า top เท่ากับ 0 หรือไม่
-     * หาก top == 0 (ไม่มีเหรียญในสแต็ก) จะคืนค่า true
-       หาก top ไม่เท่ากับ 0 (มีเหรียญในสแต็ก) จะคืนค่า false
-     * @return true ถ้าไม่มีเหรียญในกระบอก
+     * ตรวจสอบว่ากระบอกเหรียญนี้ว่างเปล่าหรือไม่
+     * 
+     * 
+     * @return {@code true} หากไม่มีเหรียญในกระบอกเลย, {@code false} หากมีเหรียญอยู่อย่างน้อย 1 เหรียญ
      */
     public boolean isEmpty() {
-        return true;
+        return top == 0;
     }
 
-   /**
-    * ตรวจสอบว่ากระบอกเก็บเหรียญเต็มความจุแล้วหรือไม่
-     * @return true ถ้ากระบอกใส่เหรียญจนเต็มความจุแล้ว
+    /**
+     * ตรวจสอบว่ากระบอกเก็บเหรียญเต็มความจุแล้วหรือไม่
+     * 
+     * @return {@code true} หากกระบอกเต็มและไม่สามารถใส่เหรียญเพิ่มได้แล้ว, {@code false} หากยังเหลือพื้นที่ว่าง
      */
     public boolean isFull() {
-        return false;
+        return top == capacity;
     }
 
     // === Producer ===
     /**
-    
-     * สร้างสแต็กก้อนใหม่ที่เป็นคัดลอกข้อมูลทั้งหมดจากสแต็กเดิม (Deep Copy)
+     * 
+     * สร้างกระบอกเก็บเหรียญใบใหม่ที่มีข้อมูลเหรียญและลำดับเหมือนกับใบปัจจุบันทุกประการ (Deep Copy)
+     * โดยการเปลี่ยนแปลงข้อมูลในกระบอกใหม่จะไม่ส่งผลกระทบต่อกระบอกเดิม
      * 
      * @return BoundedStack ก้อนใหม่ที่มีข้อมูลตรงกันทุกประการ
      */
     public BoundedStack copy() {
-        // TODO: เขียนโค้ดสร้างและก็อปปี้ข้อมูลไปยังสแต็กก้อนใหม่
-        checkRep();
-        return null;
+        BoundedStack newStack = new BoundedStack(this.capacity);
+        for (int i = 0; i < this.top; i++) {
+            newStack.coins[i] = this.coins[i];
+        }
+        newStack.top = this.top;
+        this.checkRep();
+        newStack.checkRep();
+        return newStack;
     }
 }
-
-// java BoundedStack.java
